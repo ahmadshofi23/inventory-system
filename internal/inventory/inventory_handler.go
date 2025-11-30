@@ -1,57 +1,53 @@
 package inventory
 
 import (
+	"inventory-system/internal/utils"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
 
-type ItemInRequest struct {
-	ItemID uint   `json:"item_id" binding:"required"`
-	Qty    int    `json:"qty" binding:"required,gt=0"`
-	Note   string `json:"note"`
-}
+var inventoryService = InventoryService{}
 
-func AddNewItem(c *gin.Context) {
-	var request Item
-	if err := c.ShouldBindJSON(&request); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+// Add new item
+func AddNewItemHandler(c *gin.Context) {
+	var req ItemRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, utils.Response{Success: false, Message: "Data tidak valid", Errors: err.Error()})
 		return
 	}
 
-	service := InventoryService{}
-	err := service.AddNewItem(request.Name, request.Stock)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+	if err := inventoryService.AddNewItem(req.Name, req.Stock); err != nil {
+		c.JSON(http.StatusBadRequest, utils.Response{Success: false, Message: "Gagal menambahkan item", Errors: err.Error()})
 		return
 	}
 
-	c.JSON(http.StatusCreated, gin.H{"message": "Barang masuk dicatat"})
+	c.JSON(http.StatusCreated, utils.Response{Success: true, Message: "Barang berhasil ditambahkan"})
 }
 
+// Add item in
 func AddItemInHandler(c *gin.Context) {
-	var request ItemInRequest
-	if err := c.ShouldBindJSON(&request); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+	var req ItemInRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, utils.Response{Success: false, Message: "Data tidak valid", Errors: err.Error()})
 		return
 	}
 
-	service := InventoryService{}
-	err := service.AddItemIn(request.ItemID, request.Qty, request.Note)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+	if err := inventoryService.AddItemIn(req.ItemID, req.Qty, req.Note); err != nil {
+		c.JSON(http.StatusInternalServerError, utils.Response{Success: false, Message: "Gagal menambahkan item masuk", Errors: err.Error()})
 		return
 	}
 
-	c.JSON(http.StatusCreated, gin.H{"message": "Barang masuk dicatat"})
+	c.JSON(http.StatusCreated, utils.Response{Success: true, Message: "Barang masuk dicatat"})
 }
 
+// Report ItemIn
 func ReportItemInHandler(c *gin.Context) {
-	service := InventoryService{}
-	result, err := service.GetReports()
+	result, err := inventoryService.GetReports()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusInternalServerError, utils.Response{Success: false, Message: "Gagal mengambil laporan", Errors: err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, result)
+
+	c.JSON(http.StatusOK, utils.Response{Success: true, Message: "Laporan item masuk", Data: result})
 }

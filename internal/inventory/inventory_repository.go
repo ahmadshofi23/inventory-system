@@ -6,23 +6,27 @@ import (
 	"gorm.io/gorm"
 )
 
+// Create new item
 func CreateItem(item *Item) error {
 	return configs.DB.Create(item).Error
 }
 
+// Add Item IN
 func AddItemIn(in *ItemIn) error {
-	// tambah data pemasukan
+	// Insert data transaksi barang masuk
 	if err := configs.DB.Create(in).Error; err != nil {
 		return err
 	}
 
-	// update stok barang
-	return configs.DB.Model(&Item{}).Where("id = ?", in.ItemID).
+	// Update stok bertambah
+	return configs.DB.Model(&Item{}).
+		Where("id = ?", in.ItemID).
 		Update("stock", gorm.Expr("stock + ?", in.Qty)).Error
 }
 
+// Get all ItemIn + Include Item
 func GetAllItemIn() ([]ItemIn, error) {
 	var list []ItemIn
-	err := configs.DB.Order("id DESC").Find(&list).Error
+	err := configs.DB.Preload("Item").Order("id DESC").Find(&list).Error
 	return list, err
 }

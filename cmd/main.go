@@ -35,7 +35,7 @@ func main() {
 	// Inventory Routes -> /api/inventory/*
 	inventoryRoutes := api.Group("/inventory", middleware.AuthMiddleware())
 	{
-		inventoryRoutes.POST("/add-item", inventory.AddNewItem)
+		inventoryRoutes.POST("/add-item", inventory.AddNewItemHandler)
 		inventoryRoutes.POST("/add-itemIn", inventory.AddItemInHandler)
 		inventoryRoutes.GET("/report", inventory.ReportItemInHandler)
 
