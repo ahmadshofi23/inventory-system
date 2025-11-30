@@ -48,6 +48,16 @@ func GetFinancialReport(startStr, endStr string) (*FinancialReport, error) {
 	if err != nil {
 		return nil, err
 	}
+	report.ItemSalesDetail = []sale.ItemOut{}
+	configs.DB.Where("created_at BETWEEN ? AND ?", start, end).Find(&report.ItemSalesDetail)
+
+	report.ExpanseDetail = []armada.ArmadaCost{}
+	err = configs.DB.Preload("Armada").
+		Where("created_at BETWEEN ? AND ?", start, end).
+		Find(&report.ExpanseDetail).Error
+	if err != nil {
+		return nil, err
+	}
 
 	report.TotalIncome = totalIncome
 	report.TotalExpense = expense.Sum
